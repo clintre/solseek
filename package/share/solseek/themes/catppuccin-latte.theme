@@ -1,5 +1,5 @@
 SS_COLOR_BASE=160
-SS_FZF_COLORS="fg:#4c4f69,bg:#eff1f5,hl:#d20f39,fg+:#4c4f69,bg+:#ccd0da,hl+:#d20f39,info:#8839ef,prompt:#8839ef,pointer:#dc8a78,marker:#dc8a78,spinner:#dc8a78,header:#d20f39"
+SS_FZF_COLORS="fg:#4c4f69,bg:#eff1f5,hl:#d20f39,fg+:#4c4f69,bg+:#ccd0da,hl+:#d20f39,info:#8839ef,prompt:#8839ef,pointer:#dc8a78,marker:#dc8a78,spinner:#dc8a78,header:#d20f39,border:#d20f39,label:#d20f39"
 
 # To disable terminal theme set to 0
 SS_GLOBAL_THEME=1
