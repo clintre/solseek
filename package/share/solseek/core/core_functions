@@ -214,7 +214,7 @@ sa_fzf() {
       --wrap \
       --cycle \
       --preview-label=" $MSG_GEN_INFO "\
-      --preview-window=right,70%,wrap\
+      --preview-window=right,75%,wrap\
       --reverse \
       "$@"  # specific args for action
 }
@@ -242,7 +242,7 @@ pkg_fzf() {
       --cycle \
       --ignore-case \
       --preview-label=" $MSG_GEN_INFO "\
-      --preview-window=right,70%,wrap-word\
+      --preview-window='right,75%,wrap-word,<60(down,35%,wrap-word)' \
       --reverse \
       "$@"  # specific args for action
 }
@@ -324,7 +324,7 @@ Config
 ----------------------------------
 Lang: $SS_LANG
 Theme: $SS_THEME
-Fasfetch: $SS_FASTFETCH
+Fastfetch: $SS_FASTFETCH
 Assume Yes: $SS_ASSUMEYES
 EOPKG Local Cache: $SS_EOPKG_LCACHE
 EOPKG Repo: $SS_SOLUS_REPO
