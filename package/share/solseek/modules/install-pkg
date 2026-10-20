@@ -23,19 +23,16 @@ else
         pkg_mgmt_act="check"
         pkg_mgmt_title="$ACT_PKG_CHECK: $pkgvars"
     fi
-
-    hr "danger" 3
-    echo -e "${CSS_BOLDBRIGHT}📦 $MSG_PKG_TTLSTART $pkg_mgmt_title${CSS_RESET}"
-    hr "danger" 3
-    sudo eopkg $pkg_mgmt_act $pkgvars $SS_ASSUMEYES
+    rich "📦 [b]$MSG_PKG_TTLSTART[/b] ${pkg_mgmt_title}" -p -a heavy -e -S "red"
+    echo ""
+     sudo eopkg $pkg_mgmt_act $pkgvars $SS_ASSUMEYES
     if [ "$ccache" -eq 1 ]; then
-        hr "w50" "noclr" 3
-        echo -e "${CSS_BOLDBRIGHT}▒ ${MSG_GEN_CACHE} ${CSS_RESET}"
-        hr "w50" "noclr" 3
+        echo ""
+        rich "[b]▒ $(date +"%T") - ${MSG_GEN_CACHE}[/b]" -p -a heavy -e -W 50
         eopkg_cache "force"
     fi
-    hr "success" 3
-    echo -e "${CSS_GREENB}✓ $MSG_GEN_PROCCOMP ${CSS_RESET}"
-    hr "success" 3
+    echo ""
+    rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
+
     read -p "$MSG_GEN_PRESSENTER..."
 fi

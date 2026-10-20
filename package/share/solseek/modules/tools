@@ -33,9 +33,8 @@ if [ "$sse_type" == "solseek" ]; then
 
             CFG_HASH2=$(sha256sum "$HOME/.config/solseek/config" | awk '{print $1}')
 
-            hr "danger" 3
-            echo -e "📝 ${CSS_BOLDBRIGHT}${MSG_PNL_SSCFG_TITLE}${CSS_RESET}"
-            hr "danger" 3
+            rich "📝 [b]${MSG_PNL_SSCFG_TITLE}[/b]" -p -a heavy -e -S "red"
+            echo ""
             echo ""
             if [ "$CFG_HASH1" != "$CFG_HASH2" ]; then
                 echo ""
@@ -47,7 +46,8 @@ if [ "$sse_type" == "solseek" ]; then
                 echo ""
             fi
             echo ""
-            hr "success" 3
+            echo ""
+            rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
             read -p "$MSG_GEN_PRESSENTER..."
         else
             echo $MSG_INFO_EDITPVTOP
@@ -66,9 +66,9 @@ if [ "$sse_type" == "solseek" ]; then
         fi
 
         if [ "$3" == "run" ]; then
-            hr "danger" 3
-            echo -e "${CSS_BOLDBRIGHT}⚙️ ${MSG_INFO_MNGUPCHKSRV}${CSS_RESET} | ${MSG_GEN_CURSTATUS}: $TMR_STATUS_DISP"
-            hr "danger" 3
+            rich "⚙️ [b]${MSG_INFO_MNGUPCHKSRV}[/b] ${MSG_GEN_CURSTATUS}:" -p -a heavy -e -S "red"
+            echo ""
+
             read -n 1 -p "$MSG_GEN_UPCHKQ1 ${TMR_CHG_TXT^^} $MSG_GEN_UPCHKQ2:" PUCHOICE
             case "$PUCHOICE" in
                 [Yy])
@@ -78,11 +78,8 @@ if [ "$sse_type" == "solseek" ]; then
                     systemctl --user "$TMR_CHG_ACTION" solseek-uc.service
                     TMR_STATUS=$(LC_ALL=C systemctl --user show --value -p ActiveState solseek-uc.timer)
                     echo ""
-                    hr "w50" "noclr" 3
-                    echo -e "$MSG_GEN_NEWSTATUS: ${TMR_STATUS^^}"
-                    hr "w50" "noclr" 3
+                    rich "${MSG_GEN_NEWSTATUS}: ${TMR_STATUS^^}" -p -e -S
                     echo ""
-                    hr "success" 3
                     read -p "$MSG_GEN_PRESSENTER..."
                     exit 0
                     ;;
@@ -100,9 +97,8 @@ if [ "$sse_type" == "solseek" ]; then
         fi
     elif [ "$2" = "AMT_RBFW" ]; then
         if [ "$3" == "run" ]; then
-            hr "danger" 3
-            echo -e "${CSS_BOLDBRIGHT}⚙ ${ACT_INFO_RBFW}${CSS_RESET}";
-            hr "danger" 3
+            rich "[b]⚙ ${ACT_INFO_RBFW}[/b]" -p -a heavy -e -S "red"
+            echo ""
             read -n 1 -p "${ACT_INFO_RBFW}? (N/y):" PUCHOICE
             case "$PUCHOICE" in
               [Yy])
@@ -141,23 +137,23 @@ elif [ "$sse_type" = "eopkg" ]; then
 
         IFS='|' read -r HID HIDTEXT <<< "$3"
         unset IFS
-        hr "danger" 3
-        echo -e "${CSS_BOLDBRIGHT}⚙ EOPKG $ACT_INFO_HROLLBACK: $HIDTEXT ${CSS_RESET}";
-        hr "danger" 3
+        rich "[b]⚙ EOPKG $ACT_INFO_HROLLBACK: $HIDTEXT [/b]" -p -a heavy -e -S "red"
+        echo ""
+
         HID=$(echo "$HID" | xargs)
         sudo eopkg hs -t "$HID"
         eopkg_cache "force"
-        hr "success" 3
+        echo ""
+        rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
         read -p "$MSG_GEN_PRESSENTER..."
         exit 0
 
     elif [ "$2" = "AMT_ECHECK" ]; then
         if [ "$3" == "run" ]; then
-            hr "danger" 3
-            echo -e "${CSS_BOLDBRIGHT}⚙ $MSG_GEN_RUN - eopkg check${CSS_RESET}";
-            hr "danger" 3
+            rich "[b]⚙ $MSG_GEN_RUN - eopkg check[/b]" -p -a heavy -e -S "red"
             sudo eopkg check
-            hr "success" 3
+            echo ""
+            rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
             read -p "$MSG_GEN_PRESSENTER..."
         else
             echo $MSG_INFO_RUNPVTOP
@@ -173,12 +169,12 @@ elif [ "$sse_type" = "eopkg" ]; then
         exit 0
     elif [ "$2" = "AMT_ERMO" ]; then
         if [ "$3" == "run" ]; then
-            hr "danger" 3
-            echo -e "${CSS_BOLDBRIGHT}⚙ $ACT_INFO_ERMO - eopkg remove-orphans${CSS_RESET}";
-            hr "danger" 3
+            rich "[b]⚙ $ACT_INFO_ERMO - eopkg remove-orphans[/b]" -p -a heavy -e -S "red"
+            echo ""
             sudo eopkg rmo
             eopkg_cache "force"
-            hr "success" 3
+            echo ""
+            rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
             read -p "$MSG_GEN_PRESSENTER..."
         else
             echo $MSG_INFO_RUNPVTOP
@@ -189,12 +185,12 @@ elif [ "$sse_type" = "eopkg" ]; then
         exit 0
     elif [ "$2" = "AMT_EDC" ]; then
         if [ "$3" == "run" ]; then
-            hr "danger" 3
-            echo -e "${CSS_BOLDBRIGHT}⚙ ${ACT_INFO_EDC} - eopkg delete-cache${CSS_RESET}";
-            hr "danger" 3
+            rich "[b]⚙ ${ACT_INFO_EDC} - eopkg delete-cache[/b]" -p -a heavy -e -S "red"
+            echo ""
             sudo eopkg dc
             eopkg_cache "force"
-            hr "success" 3
+            echo ""
+            rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
             read -p "$MSG_GEN_PRESSENTER..."
         else
             echo $MSG_INFO_RUNPVTOP
@@ -205,12 +201,12 @@ elif [ "$sse_type" = "eopkg" ]; then
         exit 0
     elif [ "$2" = "AMT_EUR" ]; then
         if [ "$3" == "run" ]; then
-            hr "danger" 3
-            echo -e "${CSS_BOLDBRIGHT}⚙ ${ACT_INFO_EUR} - eopkg update-repo${CSS_RESET}";
-            hr "danger" 3
+            rich "[b]⚙ ${ACT_INFO_EUR} - eopkg update-repo[/b]" -p -a heavy -e -S "red"
+            echo ""
             sudo eopkg ur --force
             eopkg_cache "force"
-            hr "success" 3
+            echo ""
+            rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
             read -p "$MSG_GEN_PRESSENTER..."
         else
             echo $MSG_INFO_RUNPVTOP
@@ -225,16 +221,16 @@ elif [ "$sse_type" = "eopkg" ]; then
     fi
 
     if [ "$3" == "export" ]; then
-        hr "danger" 3
-        echo -e "${CSS_BOLDBRIGHT}📁 $MSG_GEN_EXPTO: $sse_export_fn${CSS_RESET}"
-        hr "danger" 3
+        rich "[b]📁 $MSG_GEN_EXPTO: $sse_export_fn[/b]" -p -a heavy -e -S "red"
+        echo ""
         if [ "$sse_sudo" -eq 1 ]; then
             sudo eopkg "$sse_cmd" > $sse_export_fn
             else
           eopkg $sse_cmd > $sse_export_fn
         fi
         echo -e "\n${MSG_GEN_PROCCOMP}\n"
-        hr "success" 3
+        echo ""
+        rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
         read -p "$MSG_GEN_PRESSENTER..."
     else
         echo "$MSG_INFO_EXPPVTOP"
@@ -244,27 +240,27 @@ elif [ "$sse_type" = "eopkg" ]; then
     fi
 elif [ "$sse_type" == "flatpak" ]; then
     if [ "$2" = "AMT_FPCLEAN" ]; then
-      if [ "$3" == "run" ]; then
-          hr "danger" 3
-          echo -e "${CSS_BOLDBRIGHT}⚙ $ACT_INFO_CHECK: flatpak uninstall --unused${CSS_RESET}";
-          hr "danger" 3
-          flatpak uninstall --unused
-          hr "success" 3
-          read -p "$MSG_GEN_PRESSENTER..."
-      else
-          echo $MSG_INFO_RUNPVTOP
-          hr "w50"
-          echo -e "$ACT_INFO_CHECK: flatpak uninstall --unused\n";
-          ss_format_help flatpak uninstall --unused
-      fi
-      exit 0
+        if [ "$3" == "run" ]; then
+            rich "[b]⚙ $ACT_INFO_CHECK: flatpak uninstall --unused[/b]" -p -a heavy -e -S "red"
+            echo ""
+            flatpak uninstall --unused
+            echo ""
+            rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
+            read -p "$MSG_GEN_PRESSENTER..."
+        else
+            echo $MSG_INFO_RUNPVTOP
+            hr "w50"
+            echo -e "$ACT_INFO_CHECK: flatpak uninstall --unused\n";
+            ss_format_help flatpak uninstall --unused
+        fi
+        exit 0
     elif [ "$2" == "AMT_FCHECK" ]; then
         if [ "$3" == "run" ]; then
-            hr "danger" 3
-            echo -e "${CSS_BOLDBRIGHT}⚙ $MSG_GEN_RUN - flatpak repair${CSS_RESET}";
-            hr "danger" 3
+            rich "[b]⚙ $MSG_GEN_RUN - flatpak repair[/b]" -p -a heavy -e -S "red"
+            echo ""
             flatpak repair
-            hr "success" 3
+            echo ""
+            rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
             read -p "$MSG_GEN_PRESSENTER..."
         else
             echo $MSG_INFO_RUNPVTOP
@@ -289,12 +285,12 @@ elif [ "$sse_type" == "flatpak" ]; then
         sse_export_fn="$HOME/flatpak_history.txt"
     fi
     if [ "$3" == "export" ]; then
-        hr "danger" 3
-        echo -e "${CSS_BOLDBRIGHT}📁 $MSG_GEN_EXPTO: $sse_export_fn${CSS_RESET}"
-        hr "danger" 3
+        rich "[b]📁 $MSG_GEN_EXPTO: $sse_export_fn[/b]" -p -a heavy -e -S "red"
+        echo ""
         flatpak $sse_cmd > $sse_export_fn
         echo -e "\n${MSG_GEN_PROCCOMP}\n"
-        hr "success" 3
+        echo ""
+        rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
         read -p "$MSG_GEN_PRESSENTER..."
     else
         echo "$MSG_INFO_EXPPVTOP"
@@ -304,16 +300,16 @@ elif [ "$sse_type" == "flatpak" ]; then
 elif [ "$sse_type" == "inxi" ]; then
   sse_export_fn="$HOME/inxi_output.txt"
   if [ "$3" == "export" ]; then
-      hr "danger" 3
-      echo -e "${CSS_BOLDBRIGHT}📁 $MSG_GEN_EXPTO: $sse_export_fn${CSS_RESET}"
-      hr "danger" 3
-      inxi -b > $sse_export_fn
-      echo -e "\n${MSG_GEN_PROCCOMP}\n"
-      hr "success" 3
-      read -p "$MSG_GEN_PRESSENTER..."
+        rich "[b]📁 $MSG_GEN_EXPTO: $sse_export_fn[/b]" -p -a heavy -e -S "red"
+        echo ""
+        inxi -b > $sse_export_fn
+        echo -e "\n${MSG_GEN_PROCCOMP}\n"
+        echo ""
+        rich "[b]✓ $(date +"%T") - $MSG_GEN_PROCCOMP[/b]" -p -a heavy -e -s "green" -S "green" -C
+        read -p "$MSG_GEN_PRESSENTER..."
   else
-      echo "$MSG_INFO_EXPPVTOP"
-      hr "w50"
-      inxi -b --tty -y 80 2>/dev/null
+        echo "$MSG_INFO_EXPPVTOP"
+        hr "w50"
+        inxi -b --tty -y 80 2>/dev/null
   fi
 fi

@@ -45,6 +45,7 @@ case "$PNLKEY" in
         if [ "$SS_DISABLE_UPCHK" -eq 0 ]; then
             upd_msg "wait"
         fi
+
         hrclr=201
         if [ "${HAS_FASTFETCH}" -eq 1 ]; then
             fastfetch -c "${SS_FASTFETCH_CFG}" --pipe false 2>/dev/null
