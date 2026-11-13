@@ -86,11 +86,12 @@ if [ "$up_eo" -eq 1 ] && [ "$SS_PKG_MGR" == "eopkg" ]; then
 
     EOPKG_LOG="/var/log/eopkg.log"
     RETRY_EOPKG=true
-    wait_for_eopkg
 
     while [ "$RETRY_EOPKG" = true ]; do
 
         START_LINE=$(wc -l < "$EOPKG_LOG" 2>/dev/null || echo 0)
+
+        wait_for_eopkg
 
         sudo eopkg up $SS_ASSUMEYES
 
@@ -124,6 +125,7 @@ if [ "$up_eo" -eq 1 ] && [ "$SS_PKG_MGR" == "eopkg" ]; then
             case "$USER_CHOICE" in
                 1)
                     echo -e "\n$MSG_UPD_EOPKG_EHT1..."
+                    wait_for_eopkg
                     sudo eopkg dc
                     echo ""
                     echo "$MSG_UPD_EOPKG_EHT1a..."
