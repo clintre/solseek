@@ -200,7 +200,7 @@ sa_fzf() {
       --delimiter='|' \
       --with-nth=2 \
       --nth=1 \
-      --pointer='>' \
+      --pointer='▶' \
       --no-input\
       --disabled\
       --style="full"\
@@ -226,7 +226,7 @@ pkg_fzf() {
       --with-nth='{2}' \
       --nth=1 \
       --marker='✓ ' \
-      --pointer='>' \
+      --pointer='▶' \
       --style="full"\
       --border\
       --border-label=" $MSG_APP_NAME - v$SS_VERSION "\
@@ -254,7 +254,7 @@ as_fzf() {
       --with-nth=2 \
       --nth=1 \
       --marker='✓ ' \
-      --pointer='>' \
+      --pointer='▶' \
       --style="full" \
       --list-label=" ALT + [F] flatpak [P] eopkg [A] all " \
       --border\
