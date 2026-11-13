@@ -5,7 +5,7 @@ wait_for_eopkg() {
         fi
 
         # Loop and wait as long as the process is found
-        while pgrep -x "eopkg" > /dev/null; do
+        while pgrep -x 'eopkg|eopkgBackend\.bin' > /dev/null; do
             echo -n "."
             sleep 1
         done
