@@ -52,6 +52,7 @@ SS_NVIDIA32_MAP=(
     ["nvidia-beta-driver-current"]="nvidia-beta-driver-32bit"
     ["nvidia-470-glx-driver"]="nvidia-470-glx-driver-32bit"
     ["nvidia-580-glx-driver-current"]="nvidia-580-glx-driver-32bit"
+    ["nvidia-580-glx-driver"]="nvidia-580-glx-driver-32bit"
 )
 
 
@@ -62,8 +63,8 @@ SS_NVMENU_MAP=(
     ["AMP_INSTO32"]="nvidia-open${SS_NVIDIA_CURRENT} nvidia-glx-driver-32bit"
     ["AMP_INSTP"]="nvidia-glx-driver${SS_NVIDIA_CURRENT}"
     ["AMP_INSTP32"]="nvidia-glx-driver${SS_NVIDIA_CURRENT} nvidia-glx-driver-32bit"
-    ["AMP_INSTL"]="nvidia-580-glx-driver${SS_NVIDIA_CURRENT} nvidia-580-glx-driver-32bit"
-    ["AMP_INSTL"]="nvidia-580-glx-driver${SS_NVIDIA_CURRENT} nvidia-580-glx-driver-32bit"
+    ["AMP_INSTL"]="nvidia-580-glx-driver${SS_NVIDIA_CURRENT}"
+    ["AMP_INSTL32"]="nvidia-580-glx-driver${SS_NVIDIA_CURRENT} nvidia-580-glx-driver-32bit"
     ["AMP_ADD32"]=""
     ["AMP_REM"]=""
 )
