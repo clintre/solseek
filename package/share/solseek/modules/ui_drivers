@@ -57,7 +57,7 @@ else
             pkgAction="AMP_INST"
             ;;
         "AMP_INSTL32")
-            package="${SS_NVMENU_MAP[AMP_INSTOL32]}"
+            package="${SS_NVMENU_MAP[AMP_INSTL32]}"
             pkgAction="AMP_INST"
             ;;
         "AMP_ADD32")
