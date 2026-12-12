@@ -14,7 +14,7 @@ pkg=$(printf "%b" "$app_list" | pkg_fzf --prompt="${MSG_PKG_PROMPT}: " --header=
 # Return to main menu
 [ -z "$pkg" ] && exit 0
 
-package=$(echo "$pkg" | awk -F'|' '{print $1}' | sed 's/[^a-zA-Z0-9._+:-]//g')
+package=$(echo "$pkg" | awk -F'|' '{print $1}' | LC_ALL=C sed 's/[^a-zA-Z0-9._+:-]//g')
 
 if grep -q "${package}|" "${PI_CACHE_FILE}"; then
     pkg_status="${MSG_GEN_INSTALLED}"
