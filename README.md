@@ -47,10 +47,14 @@ Solseek is a terminal user interface that allows you to browse, search, and mana
 <hr>
 
 ## Planned
-| Feature | Info | Delivery |
+| Feature | Info | Status |
 | ----------- | ----------- | ----------- |
-| **Additional Languages** | Looking for translators | Always |
+| **Additional Languages** | Looking for translators | 8 Languages |
+| **Tray Icon** | Update Notification / Action | Done |
+| **Themes** | Look & Feel | Done |
+| **Multi-Repo Flatpak** | Ability to install from multiple reposs | Planned |
 | **Recipes** | Common configs & tools | Planned |
+| **TUI Framework** | Move to full TUI Framework | Planned |
 | **moss support** | AerynOS & future Solus | Planned|
 
 <hr>
