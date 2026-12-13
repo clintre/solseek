@@ -49,9 +49,9 @@ Solseek is a terminal user interface that allows you to browse, search, and mana
 ## Planned
 | Feature | Info | Delivery |
 | ----------- | ----------- | ----------- |
-| **Additional Languages** | Looking for translators | 🔃 |
-| **Recipes** | Common configs & tools | 1.? |
-| **moss support** | AerynOS & future Solus | 2.x |
+| **Additional Languages** | Looking for translators | Always |
+| **Recipes** | Common configs & tools | Planned |
+| **moss support** | AerynOS & future Solus | Planned|
 
 <hr>
 
