@@ -190,6 +190,55 @@ check_updates(){
 }
 
 
+# Every configured remote as "scope remote"
+fp_remotes(){
+    local scope remote
+    for scope in system user; do
+        while read -r remote; do
+            [ -n "$remote" ] && echo "$scope $remote"
+        done < <(flatpak remotes --"$scope" --columns=name 2>/dev/null)
+    done
+}
+
+fp_remote_ls_all(){
+    local scope remote
+    while read -r scope remote; do
+        flatpak remote-ls --"$scope" --columns=application,name,description "$remote" </dev/null
+    done < <(fp_remotes)
+}
+
+# Where an app can be installed from: "scope remote branch|label"
+fp_sources(){
+    local scope remote
+    while read -r scope remote; do
+        flatpak remote-ls --"$scope" --columns=application,branch,version "$remote" </dev/null 2>/dev/null |
+            awk -F'\t' -v id="$1" -v s="$scope" -v r="$remote" \
+                '$1 == id { print s " " r " " $2 "|" r " (" s ") " $2 " " $3 }'
+    done < <(fp_remotes)
+}
+
+# Installed copies of an app, same format
+fp_installed_sources(){
+    flatpak list --columns=application,branch,origin,installation |
+        awk -F'\t' -v id="$1" '$1 == id { print $4 " " $3 " " $2 "|" $3 " (" $4 ") " $2 }'
+}
+
+# Print the chosen "scope remote branch". Only asks if there is more than one.
+# Returns 1 on Cancel or ESC.
+fp_pick_source(){
+    local id="$1" list="$2" pick
+    if [ "$(grep -c . <<< "$list")" -gt 1 ]; then
+        export FPSRC_HELP="$MSG_FPSRC_HELP"
+        pick=$(printf '%s\n' "cancel|< ${MSG_FPSRC_CANCEL}" "$list" |
+            MENU_FOOTER="$MSG_FTR_BACK" sa_fzf --prompt="" --header="${MSG_FPSRC_CHOOSE}: ${id}" \
+                --preview 'echo -e "$FPSRC_HELP"' --preview-window=right,60%,wrap-word) || return 1
+        [ "${pick%%|*}" != "cancel" ] || return 1
+    else
+        pick="$list"
+    fi
+    echo "${pick%%|*}"
+}
+
 fp_cache(){
     if [ "$HAS_FLATPAK" -eq 1 ]; then
         DOUPDATE=0
@@ -207,8 +256,8 @@ fp_cache(){
             solseek fpasc &
 
             flatpak list --app --columns=application,name,description | awk -F'\t' '{
-                # Skip any empty lines
-                if ($1 == "") next
+                # Skip empty lines and second copies (system + user)
+                if ($1 == "" || seen[$1]++) next
 
                 id = $1
                 name = $2
@@ -218,7 +267,7 @@ fp_cache(){
                 print id "|\033[32m⬤ " name "\033[0m|" desc
             }' | sort -t '|' -k 2 > "$FI_CACHE_FILE"
 
-            flatpak remote-ls --"$SS_FLATPAK_REPTYPE" flathub --columns=application,name,description | awk -F'\t' '{
+            fp_remote_ls_all | awk -F'\t' '{
                 id = $1
                 name = $2
                 desc = $3
@@ -437,7 +486,7 @@ eopkg_cache(){
                 print pkg "|" "◯ " pkg "|" summary
             }' > "$TMP_PGK_FILE"
         fi
-        
+
         # Check if we need to display or hide devel and dbginfo packages
         if [ "$SS_DISP_DEVEL" -eq 0 ]; then
             sed -i '/-devel|/d' "$TMP_PGK_FILE"

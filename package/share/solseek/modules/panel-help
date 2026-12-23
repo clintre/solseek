@@ -61,7 +61,8 @@ case "$PNLKEY" in
         echo ""
         if [ "$HAS_FLATPAK" -eq 1 ]; then
             echo -e "${CSS_BLUEB}$MSG_UPD_FLATPAK${CSS_RESET}"
-            flatpak remotes
+            flatpak remotes --columns=name,options |
+                awk '{ split($2, opt, ","); print "- " $1 " (" opt[1] ")" }'
             echo ""
         fi
         echo -e "📦 ${CSS_BOLDBRIGHT}${MSG_GEN_PKGMGRS}:${CSS_RESET} ${INST_PKG_MGRS}"

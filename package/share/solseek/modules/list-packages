@@ -13,5 +13,6 @@ elif [ "$2" == "fpi" ]; then
 elif [ "$2" == "as" ]; then
     AS_TMP_CACHE="$AS_CACHE_FILE"
     appstream_get_list "$3"
-    cat "$AS_TMP_CACHE" | sort -t ']' -k 2
+    # One row per app, even when several repositories offer it
+    awk -F'|' '!seen[$1]++' "$AS_TMP_CACHE" | sort -t ']' -k 2
 fi

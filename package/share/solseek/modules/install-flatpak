@@ -6,11 +6,11 @@ else
     pkgvars="${3//$'\n'/ }"
 
     if [ "$2" == "install" ]; then
-        pkg_mgmt_act="install --system"
+        pkg_mgmt_act="install"
         pkg_mgmt_title="$ACT_PKG_INSTALL: $pkgvars"
         ccache=1
     elif [ "$2" == "reinstall" ]; then
-        pkg_mgmt_act="install --reinstall --system"
+        pkg_mgmt_act="install --reinstall"
         pkg_mgmt_title="$ACT_PKG_REINSTALL: $pkgvars"
     elif [ "$2" == "update" ]; then
         pkg_mgmt_act="update"
@@ -26,7 +26,31 @@ else
     fi
     rich "📦 [b]$MSG_PKG_TTLSTART[/b] ${pkg_mgmt_title}" -p -a heavy -e -S "red"
     echo ""
-    flatpak $pkg_mgmt_act $pkgvars $SS_ASSUMEYES
+    if [ "$2" == "install" ] || [ "$2" == "reinstall" ]; then
+        changed=0
+        for id in $pkgvars; do
+            if [ "$2" == "install" ]; then
+                sources=$(fp_sources "$id")
+            else
+                sources=$(fp_installed_sources "$id")
+            fi
+            if [ -z "$sources" ]; then
+                # Not found in any remote: let flatpak resolve it
+                flatpak $pkg_mgmt_act "$id" $SS_ASSUMEYES
+                changed=1
+            elif choice=$(fp_pick_source "$id" "$sources"); then
+                read -r scope remote branch <<< "$choice"
+                flatpak $pkg_mgmt_act --"$scope" "$remote" "$id//$branch" $SS_ASSUMEYES
+                changed=1
+            else
+                echo -e "✖ ${MSG_FPSRC_CANCELLED}: ${id}"
+            fi
+        done
+        # Nothing was run, so there is no cache to rebuild
+        [ "$changed" -eq 1 ] || ccache=0
+    else
+        flatpak $pkg_mgmt_act $pkgvars $SS_ASSUMEYES
+    fi
     if [ "$ccache" -eq 1 ]; then
         echo ""
         rich "[b]▒ $(date +"%T") - ${MSG_GEN_CACHE}[/b]" -p -a heavy -e -W 50
