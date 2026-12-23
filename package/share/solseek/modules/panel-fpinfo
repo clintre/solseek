@@ -14,7 +14,12 @@ if [ -n "$2" ]; then
 
     echo -e "> $pkg_status\n"
 
-    get_appstream_details "$2" | sed 's/^[[:space:]]*//' | fold -s -w 80 2>/dev/null
+    get_appstream_details "$2" | sed 's/^[[:space:]]*//' | fold -s -w 80 2>/dev/null |
+    awk '$0 == "---" { exit }
+         match($0, /^[^-: ][^:]{0,24}:( |$)/) {
+             $0 = "\033[1m" substr($0, 1, RLENGTH) "\033[22m" substr($0, RLENGTH + 1)
+         }
+         { print }'
 
 else
     echo "$MSG_GEN_SEL_ITEM"
