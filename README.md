@@ -4,7 +4,7 @@
 ## A TUI Package Manager for Solus
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-🌟[Features](#features) 📑[Requirements & Installation](https://codeberg.org/clintre/solseek/wiki#getting-started) 📗[Wiki](https://codeberg.org/clintre/solseek/wiki) 💪[Contributing](#contributing) 
+🌟[Features](#features) 📑[Requirements & Installation](https://codeberg.org/clintre/solseek/wiki#getting-started) 📗[Wiki](https://codeberg.org/clintre/solseek/wiki) 💪[Contributing](CONTRIBUTING.md) 
 
 Solseek is a terminal user interface that allows you to browse, search, and manage packages and drivers for Solus and Flatpak. Packages can be installed, reinstalled, updated, verified, and removed through the interface. It is built around the native tools ( bash, eopkg, flatpak, etc.) to avoid complications.
 
@@ -57,11 +57,6 @@ Solseek is a terminal user interface that allows you to browse, search, and mana
 | **TUI Framework** | Move to full TUI Framework | Planned |
 | **moss support** | AerynOS & future Solus | Planned|
 
-<hr>
-
-## Contributing
-The biggest need right now is the language files. If you are not as familiar with git commands on your computer, I have created a guide so you can use the Github website to make changes easily.
-- Adding language file guide coming, but if you are familiar with Github, copy the en directory and contents and translate.
 
 <hr>
 
