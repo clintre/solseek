@@ -8,13 +8,13 @@ This policy is modeled after the [Solus AI Policy](https://getsol.us/) to keep c
 
 Solseek follows a **human-centric development** model. Only humans can be authors and held accountable for the software we ship. AI and LLMs are tools that can help explore ideas, draft implementations, and accelerate development, but they do not replace human judgment, craftsmanship, or ownership.
 
-This policy is tool-agnostic—it applies equally to Claude, Gemini, Copilot, ChatGPT, locally hosted models, and any other current or future tools.
+This policy is tool-agnostic. It applies equally to Claude, Gemini, Copilot, ChatGPT, locally hosted models, and any other current or future tools.
 
 **Note:** human-submitted code is strongly preferred!
 
 ## Code Contributions
 
-AI assistance is permitted for code contributions—including drafting features, refactoring, and writing boilerplate, provided that a human contributor drives the work and takes full responsibility for it.
+AI assistance is permitted for code contributions, including drafting features, refactoring, and writing boilerplate, provided that a human contributor drives the work and takes full responsibility for it.
 
 - **Human Authorship & Oversight:** You are 100% responsible for every line of code you submit. You must understand how it works, why it is structured the way it is, and be able to explain or defend it during code review.
 - **No "Vibe-Coded" Dumps:** Unreviewed, autonomously generated, or heavily AI-driven PRs lacking human direction will be rejected. (As a project hosted on Codeberg, Solseek must remain a genuinely human-led and human-maintained codebase.)
