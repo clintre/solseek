@@ -10,7 +10,7 @@ Solseek follows a **human-centric development** model. Only humans can be author
 
 This policy is tool-agnostic. It applies equally to Claude, Gemini, Copilot, ChatGPT, locally hosted models, and any other current or future tools.
 
-**Note:** human-submitted code is strongly preferred!
+**Note:** human-created code is strongly preferred!
 
 ## Code Contributions
 
