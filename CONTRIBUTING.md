@@ -18,6 +18,8 @@ Helping translate Solseek into other languages is one of the best ways to contri
 
 ## Reporting Bugs & Suggesting Features
 
+Report issues: [solseek/issues](https://codeberg.org/clintre/solseek/issues)
+
 Before opening a new issue, please search existing issues to make sure it has not already been reported or discussed.
 
 * **Bug Reports:** Include your Solus edition/desktop environment, steps to reproduce the issue, what you expected to happen, and any terminal output or error messages.
