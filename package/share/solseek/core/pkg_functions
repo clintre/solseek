@@ -20,9 +20,9 @@ upd_msg(){
     UPMSG="${CSS_BOLDBRIGHT}${MSG_UPD_AVAIL_UPD}: ${MSG_UPD_NONE}${CSS_RESET}"
 
     if [ "$1" == "wait" ]; then
-        TIMEOUT=5 # Maximum seconds to wait to prevent an infinite hang
+        TIMEOUT=25 # 0.2s steps, 5 seconds at most
         while [ -f "$UP_LOCK_FILE" ] && [ "$TIMEOUT" -gt 0 ]; do
-            sleep 1
+            sleep 0.2
             ((TIMEOUT--))
         done
     fi
@@ -240,80 +240,101 @@ fp_pick_source(){
 }
 
 fp_cache(){
-    if [ "$HAS_FLATPAK" -eq 1 ]; then
-        DOUPDATE=0
-        rm -f "$UL_CACHE_FILE"
-
-        if [ "$1" == "force" ] || [ ! -f "$FI_CACHE_FILE" ] || [ -n "$(find "$FI_CACHE_FILE" -mmin +"$SS_CACHE_EXPIRES" 2>/dev/null)" ]; then
-            DOUPDATE=1
+    [ "$HAS_FLATPAK" -eq 1 ] || return 0
+    rm -f "$UL_CACHE_FILE"
+    (
+        if ! flock -n 9; then
+            # A refresh is already running: use the current lists if there are any
+            [ "$1" != "force" ] && [ -f "$FI_CACHE_FILE" ] && [ -f "$FA_CACHE_FILE" ] && exit 0
+            flock 9
         fi
+        fp_cache_build "$1"
+    ) 9> "$SS_CACHE_PATH/fp_lock"
+    # Never wait on the network to show what is installed
+    fp_sync
+}
 
-        if [ "$DOUPDATE" -eq 1 ]; then
-            echo "$MSG_GEN_FCACHE"
-            rm -f "$FI_CACHE_FILE"
-            rm -f "$FA_CACHE_FILE"
-            # This updates the appstream catalog for flatpaks
-            solseek fpasc &
+# The list of everything the remotes offer. Slow, so it has a timer.
+fp_cache_build(){
+    if [ "$1" == "force" ] || [ ! -f "$FR_CACHE_FILE" ] || [ -n "$(find "$FR_CACHE_FILE" -mmin +"$SS_CACHE_EXPIRES" 2>/dev/null)" ]; then
+        echo "$MSG_GEN_FCACHE"
+        # This updates the appstream catalog for flatpaks
+        solseek fpasc 9>&- > /dev/null 2>&1 &
 
-            flatpak list --app --columns=application,name,description | awk -F'\t' '{
-                # Skip empty lines and second copies (system + user)
-                if ($1 == "" || seen[$1]++) next
+        fp_remote_ls_all | awk -F'\t' '{
+            id = $1
+            name = $2
+            desc = $3
 
-                id = $1
-                name = $2
-                desc = $3
+            # Skip any empty lines
+            if (id == "") next
 
-                # Format: application_id | colored ⬤ name | description
-                print id "|\033[32m⬤ " name "\033[0m|" desc
-            }' | sort -t '|' -k 2 > "$FI_CACHE_FILE"
+            # Deduplicate based on Application ID (replaces your first awk command)
+            if (seen[id]++) next
 
-            fp_remote_ls_all | awk -F'\t' '{
-                id = $1
-                name = $2
-                desc = $3
+            # Filter out Nvidia platform packages (replaces your grep -v command)
+            if (id ~ /org\.freedesktop\.Platform\.GL32?\.nvidia/) next
 
-                # Skip any empty lines
-                if (id == "") next
-
-                # Deduplicate based on Application ID (replaces your first awk command)
-                if (seen[id]++) next
-
-                # Filter out Nvidia platform packages (replaces your grep -v command)
-                if (id ~ /org\.freedesktop\.Platform\.GL32?\.nvidia/) next
-
-                # Format: application_id | ◯ name | description
-                print id "|" "◯ " name "|" desc
-            }' | sort -t '|' -k 2 > "$FA_CACHE_FILE"
-
-            # If the user has no flatpaks installed, lets create an empty entry for FZF
-            if [ ! -s "$FI_CACHE_FILE" ]; then
-                #Create blank file so fzf works
-                >"$FI_CACHE_FILE"
-            else
-                TMP_PGK_FILE=$(mktemp)
-
-                awk -F'|' '
-
-                FNR==NR {
-                    # Store the entire line using the first field (Package ID) as the key
-                    installed[$1] = $0
-                    next
-                }
-
-                $1 in installed {
-                    # Print the stored replacement line and skip to the next record
-                    print installed[$1]
-                    next
-                }
-
-                { print }
-                ' "$FI_CACHE_FILE" "$FA_CACHE_FILE" > "$TMP_PGK_FILE" && mv "$TMP_PGK_FILE" "$FA_CACHE_FILE"
-
-                rm -f "$TMP_PGK_FILE"
-            fi
-        fi
+            # Format: application_id | ◯ name | description
+            print id "|" "◯ " name "|" desc
+        }' | sort -t '|' -k 2 > "$FR_CACHE_FILE.tmp"
+        mv "$FR_CACHE_FILE.tmp" "$FR_CACHE_FILE"
+        fp_mark
     fi
+}
 
+# The installed list, and the installed marks on the full list. Local and fast.
+fp_mark(){
+    local inst all
+    inst=$(mktemp "$SS_CACHE_PATH/fp.XXXXXX")
+    all=$(mktemp "$SS_CACHE_PATH/fp.XXXXXX")
+    # Dated before listing, so a change made while we list is picked up next time
+    local stamp
+    stamp=$(mktemp "$SS_CACHE_PATH/fp.XXXXXX")
+
+    flatpak list --app --columns=application,name,description | awk -F'\t' '{
+        # Skip empty lines and second copies (system + user)
+        if ($1 == "" || seen[$1]++) next
+
+        id = $1
+        name = $2
+        desc = $3
+
+        # Format: application_id | colored ⬤ name | description
+        print id "|\033[32m⬤ " name "\033[0m|" desc
+    }' | sort -t '|' -k 2 > "$inst"
+
+    if [ -f "$FR_CACHE_FILE" ]; then
+        if [ -s "$inst" ]; then
+            # Swap in the installed line for each installed app
+            awk -F'|' 'FNR==NR { installed[$1] = $0; next }
+                $1 in installed { print installed[$1]; next }
+                { print }' "$inst" "$FR_CACHE_FILE" > "$all"
+        else
+            cat "$FR_CACHE_FILE" > "$all"
+        fi
+        mv "$all" "$FA_CACHE_FILE"
+    fi
+    touch -r "$stamp" "$inst"
+    mv "$inst" "$FI_CACHE_FILE"
+    rm -f "$stamp" "$all"
+}
+
+# Flatpak touches .changed on every install, update, removal or remote change
+fp_sync(){
+    [ "$HAS_FLATPAK" -eq 1 ] || return 0
+    local f seen=0 stale=0
+    [ -f "$FI_CACHE_FILE" ] && [ -f "$FA_CACHE_FILE" ] || stale=1
+    for f in "${FLATPAK_SYSTEM_DIR:-/var/lib/flatpak}/.changed" \
+             "${FLATPAK_USER_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/flatpak}/.changed"; do
+        [ -e "$f" ] || continue
+        seen=1
+        [ "$f" -nt "$FI_CACHE_FILE" ] && stale=1
+    done
+    # No marker to go by: always list
+    if [ "$stale" -eq 1 ] || [ "$seen" -eq 0 ]; then
+        fp_mark
+    fi
 }
 
 
@@ -359,6 +380,16 @@ eopkg_build_index(){
 }
 
 eopkg_cache(){
+    (
+        if ! flock -n 8; then
+            echo "$MSG_GEN_PCACHE"
+            flock 8
+        fi
+        eopkg_cache_build "$1"
+    ) 8> "$SS_CACHE_PATH/eopkg_lock"
+}
+
+eopkg_cache_build(){
     DOUPDATE=0
     rm -f "$UL_CACHE_FILE"
 
@@ -509,10 +540,14 @@ clean_cache(){
     fi
     if echo "$@" | grep -q "regen";  then
         echo "$MSG_GEN_CACHE"
-        rm -f "$UP_LOCK_FILE"
+        rm -f "$UP_LOCK_FILE" "$SS_CACHE_PATH/eopkg_repos"
         wait_for_eopkg
         check_updates "system" &
-        fp_cache "force"
+        if [ -f "$FI_CACHE_FILE" ] && [ -f "$FA_CACHE_FILE" ]; then
+            fp_cache "force" > /dev/null 2>&1 &
+        else
+            fp_cache "force"
+        fi
         eopkg_cache &
     fi
 }
@@ -536,114 +571,48 @@ eopkg_history_data(){
     fi
 }
 
-appstream_write_entry() {
-    local type="${current_entry[type]}"
-    local id="${current_entry[id]}"
-    local name="${current_entry[name]}"
-    local summary="${current_entry[summary]}"
-    local pkg="${current_entry[pkg_name]}"
-
-    statPre="◯"
-    statEnd=""
-    if [ -n "$summary" ]; then
-        summary="- $summary"
-    fi
-
-
-    # Only write if we have a valid Name and Type
-    if [[ -n "$name" && -n "$type" ]]; then
-        if [[ "$type" == "flatpak" ]]; then
-            # Format: flatpak:Identifier|Name - Summary
-            if grep -Fq "$id" "$FI_CACHE_FILE"; then
-                statPre="\033[32m⬤"
-                statEnd="\033[0m"
-            fi
-            echo "flatpak:$id|$statPre [F] $name $summary $statEnd" >> "$AS_TMP_CACHE"
-        elif [[ "$type" == "package" && -n "$pkg" ]]; then
-            # Format: eopkg:Package|Name - Summary
-            if grep -q "$pkg" "$PI_CACHE_FILE"; then
-                statPre="\033[32m⬤"
-                statEnd="\033[0m"
-            fi
-            echo "eopkg:$pkg|$statPre [P] $name $summary $statEnd" >> "$AS_TMP_CACHE"
-        fi
-    fi
-
-    # Reset variables for the next block
-    current_entry[type]=""
-    current_entry[id]=""
-    current_entry[name]=""
-    current_entry[summary]=""
-    current_entry[pkg_name]=""
-}
-
 appstream_get_list(){
+    local query=(list-categories "$1")
+    [ "$1" == "All" ] && query=(search .)
 
-    # Clear existing cache file
-    > "$AS_TMP_CACHE"
-    TMP_PGK_FILE=$(mktemp)
+    LC_ALL=C appstreamcli "${query[@]}" --no-color |
+    LC_ALL=C awk -v fpfile="$FI_CACHE_FILE" -v pkfile="$PI_CACHE_FILE" '
+        BEGIN {
+            while ((getline l < fpfile) > 0) flatpaks = flatpaks l "\n"
+            while ((getline l < pkfile) > 0) packages = packages l "\n"
+        }
+        function value(key,   v) { v = $0; sub("^" key ": ", "", v); return v }
 
-    #echo -e "$MSG_GEN_LOADCATALOG";
-    if [ "$1" == "All" ]; then
-        LC_ALL=C appstreamcli search . --no-color > "$TMP_PGK_FILE"
-    else
-        LC_ALL=C appstreamcli list-categories "$1" --no-color > "$TMP_PGK_FILE"
-    fi
-
-
-    INPUT_SOURCE="$TMP_PGK_FILE"
-
-    declare -A current_entry
-
-    # Initialize variables
-    current_entry[type]=""
-    current_entry[id]=""
-    current_entry[name]=""
-    current_entry[summary]=""
-    current_entry[pkg_name]=""
-
-    fpName=""
-
-    while IFS= read -r line; do
-        # Check for the separator "---" to process the block
-        if [[ "$line" == "---" ]]; then
-            appstream_write_entry
-            continue
-        fi
-
-        # Extract Identifier (and clean [desktop-application])
-        if [[ "$line" == Identifier:* ]]; then
-            raw_id="${line#Identifier: }"
-            # Remove ' [desktop-application]' and whitespace
-            clean_id=$(echo "$raw_id" | sed 's/ \[desktop-application\]//g' | xargs)
-            current_entry[id]="$clean_id"
-        fi
-
-        # Extract Name
-        if [[ "$line" == Name:* ]]; then
-            current_entry[name]="${line#Name: }$fpName"
-        fi
-
-        # Extract Summary
-        if [[ "$line" == Summary:* ]]; then
-            current_entry[summary]="${line#Summary: }"
-        fi
-
-        # Check for Bundle (indicating Flatpak)
-        if [[ "$line" == Bundle:*flatpak* ]]; then
-            current_entry[type]="flatpak"
-        fi
-
-        # Check for Package (indicating eopkg/native)
-        if [[ "$line" == Package:* ]]; then
-            current_entry[type]="package"
-            current_entry[pkg_name]="${line#Package: }"
-        fi
-
-    done < "$INPUT_SOURCE"
+        $0 == "---" {
+            if (name != "" && type != "") {
+                s = (summary != "") ? "- " summary : ""
+                if (type == "flatpak") {
+                    key = "flatpak:" id; tag = "[F]"; found = index(flatpaks, id)
+                } else {
+                    key = "eopkg:" pkg; tag = "[P]"; found = index(packages, pkg)
+                }
+                if (type == "flatpak" || pkg != "") {
+                    # \\033 stays literal; printf %b turns it into a colour later
+                    pre = found ? "\\033[32m⬤" : "◯"
+                    end = found ? "\\033[0m" : ""
+                    print key "|" pre " " tag " " name " " s " " end
+                }
+            }
+            id = name = summary = pkg = type = ""
+            next
+        }
+        /^Identifier:/ {
+            id = value("Identifier")
+            gsub(/ \[desktop-application\]/, "", id)
+            gsub(/^[ \t]+|[ \t]+$/, "", id)
+        }
+        /^Name:/            { name = value("Name") }
+        /^Summary:/         { summary = value("Summary") }
+        /^Bundle:.*flatpak/ { type = "flatpak" }
+        /^Package:/         { type = "package"; pkg = value("Package") }
+    ' > "$AS_TMP_CACHE"
 
     clear
-    rm -f "$TMP_PGK_FILE"
 }
 
 # Get NVIDIA VGA compatible controller info

@@ -2,14 +2,14 @@
 eopkg_cache
 clear
 if [ "$2" = "li" ]; then
-    app_list=$(solseek "applist" "pkgi")
+    list_file="$PI_CACHE_FILE"
     pkg_list_type="${ACT_MAIN_LISTIPKGS}"
 else
-    app_list=$(solseek "applist" "pkga")
+    list_file="$PA_CACHE_FILE"
     pkg_list_type="${ACT_MAIN_LISTAPKGS}"
 fi
 
-pkg=$(printf "%b" "$app_list" | pkg_fzf --prompt="${MSG_PKG_PROMPT}: " --header="${MSG_PKG_HEADER} - ${pkg_list_type}" --preview 'solseek -ssi {1} {+1}' --bind 'ctrl-e:change-preview(solseek -ssie {1} {+1})' --bind 'focus:change-preview(solseek -ssi {1} {+1})')
+pkg=$(pkg_fzf --prompt="${MSG_PKG_PROMPT}: " --header="${MSG_PKG_HEADER} - ${pkg_list_type}" --preview 'solseek -ssi {1} {+1}' --bind 'ctrl-e:change-preview(solseek -ssie {1} {+1})' --bind 'focus:change-preview(solseek -ssi {1} {+1})' < <(cat "$list_file" 2>/dev/null))
 
 # Return to main menu
 [ -z "$pkg" ] && exit 0

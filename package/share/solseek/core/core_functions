@@ -1,48 +1,35 @@
 
 mst(){
-  OUT=""
+  local OUT="" args="$*"
 
   if [[ $1 =~ ^[0-9]+$ ]]; then
-
       if [ "$2" == "bbr" ]; then
           OUT="\033[1;38;5;$1m"
       else
           OUT="\033[38;5;$1m"
       fi
+  elif [[ $args == *rst* ]]; then
+      OUT="$CSS_RESET"
   else
-      if echo "$@" | grep -q "rst"; then
-          OUT="$CSS_RESET"
-      else
-        if echo "$@" | grep -q "1sp"; then
-            OUT="$CSS_NBSP"
-        elif echo "$@" | grep -q "2sp"; then
-            OUT="$CSS_NBSP$CSS_NBSP"
-        fi
-
-        if echo "$@" | grep -q "bbr"; then
-            OUT+="$CSS_BOLDBRIGHT"
-        elif echo "$@" | grep -q "yb"; then
-            OUT+="$CSS_YELLOWB"
-        elif echo "$@" | grep -q "cb"; then
-            OUT+="$CSS_CYANB"
-        elif echo "$@" | grep -q "bb"; then
-            OUT+="$CSS_BLUEB"
-        elif echo "$@" | grep -q "gb"; then
-            OUT+="$CSS_GREENB"
-        elif echo "$@" | grep -q "rb"; then
-            OUT+="$CSS_REDB"
-        elif echo "$@" | grep -q "y"; then
-            OUT+="$CSS_YELLOW"
-        elif echo "$@" | grep -q "c"; then
-            OUT+="$CSS_CYAN"
-        elif echo "$@" | grep -q "b"; then
-            OUT+="$CSS_BLUE"
-        elif echo "$@" | grep -q "g"; then
-            OUT+="$CSS_GREEN"
-        elif echo "$@" | grep -q "r"; then
-            OUT+="$CSS_RED"
-        fi
+      if [[ $args == *1sp* ]]; then
+          OUT="$CSS_NBSP"
+      elif [[ $args == *2sp* ]]; then
+          OUT="$CSS_NBSP$CSS_NBSP"
       fi
+
+      case "$args" in
+          *bbr*) OUT+="$CSS_BOLDBRIGHT" ;;
+          *yb*)  OUT+="$CSS_YELLOWB" ;;
+          *cb*)  OUT+="$CSS_CYANB" ;;
+          *bb*)  OUT+="$CSS_BLUEB" ;;
+          *gb*)  OUT+="$CSS_GREENB" ;;
+          *rb*)  OUT+="$CSS_REDB" ;;
+          *y*)   OUT+="$CSS_YELLOW" ;;
+          *c*)   OUT+="$CSS_CYAN" ;;
+          *b*)   OUT+="$CSS_BLUE" ;;
+          *g*)   OUT+="$CSS_GREEN" ;;
+          *r*)   OUT+="$CSS_RED" ;;
+      esac
   fi
   echo "$OUT"
 }
@@ -81,79 +68,34 @@ restore_terminal_theme() {
 
 
 hr(){
-    line="─"
-    clr=""
-    rst=""
-    wcols=$(tput cols)
+    local line="─" clr="" rst="" wcols bar args="$*" bold=""
+    [[ $args == *3* ]] && bold=1
 
-    if echo "$@" | grep -q "danger"; then
-        if echo "$@" | grep -q "3"; then
-            clr=$(mst "rb")
-        else
-            clr=$(mst "r")
-        fi
-    elif echo "$@" | grep -q "success"; then
-        if echo "$@" | grep -q "3"; then
-            clr=$(mst "gb")
-        else
-            clr=$(mst "g")
-        fi
-    elif echo "$@" | grep -q "cyan"; then
-        if echo "$@" | grep -q "3"; then
-            clr=$(mst "cb")
-        else
-            clr=$(mst "c")
-        fi
-    elif echo "$@" | grep -q "yellow"; then
-        if echo "$@" | grep -q "3"; then
-            clr=$(mst "yb")
-        else
-            clr=$(mst "y")
-        fi
-    elif echo "$@" | grep -q "blue"; then
-        if echo "$@" | grep -q "3"; then
-            clr=$(mst "bb")
-        else
-            clr=$(mst "b")
-        fi
-    elif echo "$@" | grep -q "green"; then
-        if echo "$@" | grep -q "3"; then
-            clr=$(mst "gb")
-        else
-            clr=$(mst "g")
-        fi
-    elif echo "$@" | grep -q "red"; then
-        if echo "$@" | grep -q "3"; then
-            clr=$(mst "rb")
-        else
-            clr=$(mst "r")
-        fi
-    elif echo "$@" | grep -q "noclr"; then
-        if echo "$@" | grep -q "3"; then
-            clr=$(mst "bbr")
-        else
-            clr=""
-        fi
-    elif [[ -n "$SS_COLOR_BASE" ]] && [[ $SS_COLOR_BASE =~ ^[0-9]+$ ]]; then
-        if echo "$@" | grep -q "3"; then
-            clr=$(mst $SS_COLOR_BASE "bbr")
-        else
-            clr=$(mst $SS_COLOR_BASE)
-        fi
-    fi
+    case "$args" in
+        *danger*)          clr="$CSS_RED";    [ -n "$bold" ] && clr="$CSS_REDB" ;;
+        *success*)         clr="$CSS_GREEN";  [ -n "$bold" ] && clr="$CSS_GREENB" ;;
+        *cyan*)            clr="$CSS_CYAN";   [ -n "$bold" ] && clr="$CSS_CYANB" ;;
+        *yellow*)          clr="$CSS_YELLOW"; [ -n "$bold" ] && clr="$CSS_YELLOWB" ;;
+        *blue*)            clr="$CSS_BLUE";   [ -n "$bold" ] && clr="$CSS_BLUEB" ;;
+        *green*)           clr="$CSS_GREEN";  [ -n "$bold" ] && clr="$CSS_GREENB" ;;
+        *red*)             clr="$CSS_RED";    [ -n "$bold" ] && clr="$CSS_REDB" ;;
+        *noclr*)           [ -n "$bold" ] && clr="$CSS_BOLDBRIGHT" ;;
+        *)
+            if [[ $SS_COLOR_BASE =~ ^[0-9]+$ ]]; then
+                clr=$(mst "$SS_COLOR_BASE" ${bold:+bbr})
+            fi ;;
+    esac
 
-    if echo "$@" | grep -q "w50"; then
-        wcols=50
-    elif echo "$@" | grep -q "w30"; then
-        wcols=30
-    elif echo "$@" | grep -q "w10"; then
-        wcols=10
-    fi
+    case "$args" in
+        *w50*) wcols=50 ;;
+        *w30*) wcols=30 ;;
+        *w10*) wcols=10 ;;
+        *)     wcols=$(tput cols) ;;
+    esac
 
-    if [[ -n "$clr" ]]; then
-        rst=$(mst "rst")
-    fi
-    printf "${clr}""%.0s${line}""${rst}" $(seq 1 "${wcols}"); echo
+    [ -n "$clr" ] && rst="$CSS_RESET"
+    printf -v bar '%*s' "$wcols" ''
+    printf '%b%s%b\n' "$clr" "${bar// /$line}" "$rst"
 }
 
 menu_bar(){

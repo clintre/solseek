@@ -1,12 +1,13 @@
 #Create cache/config directory if it doesn't exist
-mkdir -p "$HOME/.cache/solseek"
-mkdir -p "$HOME/.config/solseek"
+[[ -d "$HOME/.cache/solseek" && -d "$HOME/.config/solseek" ]] ||
+    mkdir -p "$HOME/.cache/solseek" "$HOME/.config/solseek"
 
 SS_LTS_KERNEL=0
 # System package manager
 if command -v "eopkg" &> /dev/null; then
     SS_PKG_MGR="eopkg"
-    if [[ "$(uname -r)" != *"current"* ]]; then
+    read -r KREL < /proc/sys/kernel/osrelease
+    if [[ "$KREL" != *"current"* ]]; then
         SS_LTS_KERNEL=1
     fi
 elif command -v "moss" &> /dev/null; then
@@ -108,6 +109,7 @@ EPD_CACHE_FILE="$SS_CACHE_PATH/eopkgdb"
 IDX_CACHE_FILE="$SS_CACHE_PATH/eopkgindex"
 HISTORY_FILE="$SS_CACHE_PATH/history"
 FI_CACHE_FILE="$SS_CACHE_PATH/iflatpaks"
+FR_CACHE_FILE="$SS_CACHE_PATH/rflatpaks"
 PI_CACHE_FILE="$SS_CACHE_PATH/ipackages"
 
 AS_CACHE_FILE="$SS_CACHE_PATH/ss_appstream"
