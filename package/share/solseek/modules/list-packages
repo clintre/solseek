@@ -11,6 +11,9 @@ elif [ "$2" == "fpi" ]; then
     fp_cache
     cat $FI_CACHE_FILE 2>/dev/null
 elif [ "$2" == "as" ]; then
+    # Bring the installed marks up to date first
+    fp_sync
+    eopkg_cache > /dev/null
     AS_TMP_CACHE="$AS_CACHE_FILE"
     appstream_get_list "$3"
     # One row per app, even when several repositories offer it

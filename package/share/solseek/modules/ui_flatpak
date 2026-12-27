@@ -2,14 +2,14 @@
 fp_cache
 clear
 if [ "$2" = "lif" ]; then
-    app_list=$(solseek "applist" "fpi")
+    list_file="$FI_CACHE_FILE"
     pkg_list_type="${ACT_MAIN_LISTIPKGS}"
 else
-    app_list=$(solseek "applist" "fpa")
+    list_file="$FA_CACHE_FILE"
     pkg_list_type="${ACT_MAIN_LISTAPKGS}"
 fi
 
-pkg=$(printf "%b" "${app_list}" | pkg_fzf --prompt="${MSG_PKG_PROMPT}: " --header="${ACT_UPD_FLATPAK} - $pkg_list_type" --preview 'solseek -ssfi {1} {+}')
+pkg=$(pkg_fzf --prompt="${MSG_PKG_PROMPT}: " --header="${ACT_UPD_FLATPAK} - $pkg_list_type" --preview 'solseek -ssfi {1} {+}' < <(cat "$list_file" 2>/dev/null))
 
 # Return to main menu
 [ -z "$pkg" ] && exit 0

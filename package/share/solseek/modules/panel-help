@@ -57,7 +57,8 @@ case "$PNLKEY" in
         hr "w50"
         echo -e "📦 ${CSS_BOLDBRIGHT}$ACT_INFO_LREPO${CSS_RESET}"
         echo -e "${CSS_BLUEB}${MSG_GEN_SYSTEM} (${SS_PKG_MGR})${CSS_RESET}"
-        eopkg lr -N
+        [ -s "$SS_CACHE_PATH/eopkg_repos" ] || eopkg lr -N > "$SS_CACHE_PATH/eopkg_repos"
+        cat "$SS_CACHE_PATH/eopkg_repos"
         echo ""
         if [ "$HAS_FLATPAK" -eq 1 ]; then
             echo -e "${CSS_BLUEB}$MSG_UPD_FLATPAK${CSS_RESET}"
